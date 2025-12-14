@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Notifications API - Queez Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4fb6e1 0%, #4870aa 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #4870aa;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .test-box {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .test-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        
+        .test-url {
+            font-family: 'Courier New', monospace;
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            word-break: break-all;
+            font-size: 13px;
+        }
+        
+        button {
+            background: #4fb6e1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #4870aa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 112, 170, 0.3);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4fb6e1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .status-badge.ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #856404;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔔 Test Notifications API</h1>
+        <p class="subtitle">Queez Learning - Backend Verification Tool</p>
+        
+        <!-- Test 1: Basic Test -->
+        <div class="test-box">
+            <div class="test-title">Test 1: Basic Backend Test</div>
+            <div class="test-url">GET /api/teacher/test.php</div>
+            <button onclick="testBasic()" id="btnTest1">Run Test</button>
+            <div id="result1"></div>
+        </div>
+        
+        <!-- Test 2: Database Check -->
+        <div class="test-box">
+            <div class="test-title">Test 2: Database Notifications Check</div>
+            <div class="test-url">GET /api/teacher/check-notifications.php</div>
+            <button onclick="testDatabase()" id="btnTest2">Run Test</button>
+            <div id="result2"></div>
+        </div>
+        
+        <!-- Test 3: Notifications API -->
+        <div class="test-box">
+            <div class="test-title">Test 3: Notifications API (No Auth)</div>
+            <div class="test-url">GET /api/teacher/notifications.php</div>
+            <button onclick="testNotifications()" id="btnTest3">Run Test</button>
+            <div id="result3"></div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📋 If Tests Fail:</h3>
+            <ol>
+                <li>Make sure XAMPP Apache and MySQL are running (green status)</li>
+                <li>Import database: <code>backend/database/IMPORT_NOTIFICATIONS_ONLY.sql</code></li>
+                <li>Via phpMyAdmin: queez_learning → Import → Choose file → Go</li>
+                <li>Verify: Run Test 2 again, should show 12 notifications</li>
+                <li>Clear browser cache (Ctrl+Shift+Delete)</li>
+                <li>Login to frontend: mellanda.kurniawati@teacher.com / queez2521</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        const BASE_URL = 'http://localhost/queez-learning/backend';
+        
+        async function testBasic() {
+            const btn = document.getElementById('btnTest1');
+            const result = document.getElementById('result1');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Testing... <span class="loader"></span>';
+            result.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/teacher/test.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.className = 'result success';
+                    result.textContent = '✅ SUCCESS!\n\n' + JSON.stringify(data, null, 2);
+                } else {
+                    result.className = 'result error';
+                    result.textContent = '❌ FAILED\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ ERROR: ' + error.message + '\n\nPossible causes:\n' +
+                    '1. XAMPP Apache not running\n' +
+                    '2. Backend path incorrect\n' +
+                    '3. File test.php does not exist\n\n' +
+                    'Check: ' + BASE_URL + '/api/teacher/test.php';
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = 'Run Test';
+        }
+        
+        async function testDatabase() {
+            const btn = document.getElementById('btnTest2');
+            const result = document.getElementById('result2');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Testing... <span class="loader"></span>';
+            result.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/teacher/check-notifications.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.className = 'result success';
+                    result.textContent = '✅ DATABASE READY!\n\n' + 
+                        'Total Notifications: ' + data.stats.total_notifications + '\n' +
+                        'Unread: ' + data.stats.unread_count + '\n' +
+                        'Read: ' + data.stats.read_count + '\n\n' +
+                        'Sample Notification:\n' +
+                        JSON.stringify(data.sample_notification, null, 2);
+                } else {
+                    result.className = 'result error';
+                    result.textContent = '❌ DATABASE NOT READY\n\n' + 
+                        'Error: ' + data.error + '\n\n' +
+                        'FIX: ' + data.fix + '\n\n' +
+                        (data.instructions || '');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ ERROR: ' + error.message + '\n\n' +
+                    'Database connection failed.\n' +
+                    'Make sure MySQL is running in XAMPP.';
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = 'Run Test';
+        }
+        
+        async function testNotifications() {
+            const btn = document.getElementById('btnTest3');
+            const result = document.getElementById('result3');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Testing... <span class="loader"></span>';
+            result.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/teacher/notifications.php`);
+                const data = await response.json();
+                
+                // Expecting "No token provided" error - this is NORMAL!
+                if (data.success === false && data.message === 'No token provided') {
+                    result.className = 'result success';
+                    result.textContent = '✅ API WORKING!\n\n' +
+                        'This error is EXPECTED (no auth token provided).\n' +
+                        'API is ready to use with frontend authentication.\n\n' +
+                        JSON.stringify(data, null, 2);
+                } else if (data.success) {
+                    result.className = 'result info';
+                    result.textContent = '⚠️ UNEXPECTED SUCCESS (should require auth)\n\n' + 
+                        JSON.stringify(data, null, 2);
+                } else {
+                    result.className = 'result error';
+                    result.textContent = '❌ ERROR\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ ERROR: ' + error.message + '\n\n' +
+                    'API endpoint not accessible.';
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = 'Run Test';
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testBasic();
+                setTimeout(() => {
+                    testDatabase();
+                }, 500);
+            }, 500);
+        });
+    </script>
+</body>
+</html>
